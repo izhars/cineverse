@@ -15,7 +15,9 @@ import {
   Filter,
   User as UserIcon,
   Video,
-  ListFilter
+  ListFilter,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -32,6 +34,7 @@ export default function Search() {
   const queryParam = searchParams.get('q') || '';
 
   const [query, setQuery] = useState(queryParam);
+  const [rawResults, setRawResults] = useState<any[]>([]);
   const [results, setResults] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
@@ -45,6 +48,10 @@ export default function Search() {
   const [sortBy, setSortBy] = useState('popularity.desc');
   const [adultContent, setAdultContent] = useState(false);
 
+  // Pagination States
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 12;
+
   // Voice Search states
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef<any>(null);
@@ -53,53 +60,94 @@ export default function Search() {
   const [recentSearches, setRecentSearches] = useState<string[]>(['Interstellar', 'Dune', 'Breaking Bad', 'Nolan']);
   const trendingSearches = ['Oppenheimer', 'Stranger Things', 'Attack on Titan', 'Brad Pitt'];
 
-  // Sync state with URL parameter
+  // 1. Sync state with URL parameter and fetch raw results
   useEffect(() => {
     setQuery(queryParam);
-    if (queryParam) {
-      handleSearch(queryParam);
-    } else {
-      setResults([]);
+    
+    const fetchRaw = async () => {
+      if (!queryParam.trim()) {
+        setRawResults([]);
+        return;
+      }
+      setLoading(true);
+      try {
+        const res = await api.searchMulti(queryParam);
+        setRawResults(res.results || []);
+
+        // Save to recent searches
+        if (!recentSearches.includes(queryParam)) {
+          setRecentSearches(prev => [queryParam, ...prev.slice(0, 4)]);
+        }
+      } catch (err) {
+        console.error("Multi Search fetch error:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRaw();
+  }, [queryParam]);
+
+  // 2. Compute dynamic, filtered and sorted results from rawResults
+  useEffect(() => {
+    let list = [...rawResults];
+
+    // Filter by searchType chip
+    if (searchType !== 'all') {
+      list = list.filter((item: any) => {
+        const mediaType = item.media_type || (item.title ? 'movie' : item.name ? 'tv' : 'person');
+        return mediaType === searchType;
+      });
     }
-  }, [queryParam, searchType, releaseYear, selectedGenre, sortBy, adultContent]);
 
-  const handleSearch = async (searchVal: string) => {
-    if (!searchVal.trim()) return;
-    setLoading(true);
-    try {
-      const res = await api.searchMulti(searchVal);
-      let list = res.results || [];
-
-      // Apply Frontend Filter Chips
-      if (searchType !== 'all') {
-        list = list.filter((item: any) => {
-          if (searchType === 'movie') return item.media_type === 'movie' || 'title' in item;
-          if (searchType === 'tv') return item.media_type === 'tv' || 'name' in item;
-          if (searchType === 'person') return item.media_type === 'person' || 'biography' in item;
-          return true;
-        });
-      }
-
-      // Apply Advanced filter overlays
-      if (releaseYear) {
-        list = list.filter((item: any) => {
-          const date = item.release_date || item.first_air_date || '';
-          return date.startsWith(releaseYear);
-        });
-      }
-
-      setResults(list);
-
-      // Save to recent searches
-      if (!recentSearches.includes(searchVal)) {
-        setRecentSearches(prev => [searchVal, ...prev.slice(0, 4)]);
-      }
-    } catch (err) {
-      console.error("Multi Search fetch error:", err);
-    } finally {
-      setLoading(false);
+    // Filter by releaseYear
+    if (releaseYear) {
+      list = list.filter((item: any) => {
+        const date = item.release_date || item.first_air_date || '';
+        return date.startsWith(releaseYear);
+      });
     }
-  };
+
+    // Filter by selectedGenre
+    if (selectedGenre) {
+      const genreIdNum = parseInt(selectedGenre, 10);
+      list = list.filter((item: any) => {
+        if (!item.genre_ids || !Array.isArray(item.genre_ids)) return false;
+
+        // Establish equivalent TV/Movie genre IDs for broader matching
+        const searchGenreIds = [genreIdNum];
+        if (genreIdNum === 878) searchGenreIds.push(10765); // Science Fiction -> Sci-Fi & Fantasy
+        if (genreIdNum === 28 || genreIdNum === 12) searchGenreIds.push(10759); // Action/Adventure -> Action & Adventure
+        if (genreIdNum === 14) searchGenreIds.push(10765); // Fantasy -> Sci-Fi & Fantasy
+
+        return item.genre_ids.some((id: number) => searchGenreIds.includes(id));
+      });
+    }
+
+    // Exclude Adult Sector
+    if (adultContent) {
+      list = list.filter((item: any) => !item.adult);
+    }
+
+    // Sort Matrix
+    if (sortBy) {
+      list.sort((a: any, b: any) => {
+        if (sortBy === 'popularity.desc') {
+          return (b.popularity || 0) - (a.popularity || 0);
+        } else if (sortBy === 'vote_average.desc') {
+          return (b.vote_average || 0) - (a.vote_average || 0);
+        } else if (sortBy === 'release_date.desc') {
+          const dateA = a.release_date || a.first_air_date || '';
+          const dateB = b.release_date || b.first_air_date || '';
+          return dateB.localeCompare(dateA);
+        }
+        return 0;
+      });
+    }
+
+    setResults(list);
+    setCurrentPage(1);
+  }, [rawResults, searchType, releaseYear, selectedGenre, sortBy, adultContent]);
 
   const handleQuerySubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -171,7 +219,14 @@ export default function Search() {
     { id: '14', name: 'Fantasy' },
     { id: '36', name: 'History' },
     { id: '27', name: 'Horror' },
-    { id: '878', name: 'Sci-Fi' }
+    { id: '10402', name: 'Music' },
+    { id: '9648', name: 'Mystery' },
+    { id: '10749', name: 'Romance' },
+    { id: '878', name: 'Science Fiction' },
+    { id: '53', name: 'Thriller' },
+    { id: '10770', name: 'TV Movie' },
+    { id: '10752', name: 'War' },
+    { id: '37', name: 'Western' }
   ];
 
   return (
@@ -310,11 +365,11 @@ export default function Search() {
                 <select 
                   value={selectedGenre}
                   onChange={(e) => setSelectedGenre(e.target.value)}
-                  className="w-full bg-slate-950 border border-white/10 rounded-xl py-2 px-3 text-xs focus:outline-none focus:border-purple-500 text-slate-200 font-medium"
+                  className="w-full bg-slate-950 text-slate-200 border border-white/10 rounded-xl py-2 px-3 text-xs focus:outline-none focus:border-purple-500 font-medium cursor-pointer"
                 >
-                  <option value="">All Sectors</option>
+                  <option value="" className="bg-slate-950 text-slate-200">All Sectors</option>
                   {genres.map(g => (
-                    <option key={g.id} value={g.id}>{g.name}</option>
+                    <option key={g.id} value={g.id} className="bg-slate-950 text-slate-200">{g.name}</option>
                   ))}
                 </select>
               </div>
@@ -325,11 +380,11 @@ export default function Search() {
                 <select 
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="w-full bg-slate-950 border border-white/10 rounded-xl py-2 px-3 text-xs focus:outline-none focus:border-purple-500 text-slate-200 font-medium"
+                  className="w-full bg-slate-950 text-slate-200 border border-white/10 rounded-xl py-2 px-3 text-xs focus:outline-none focus:border-purple-500 font-medium cursor-pointer"
                 >
-                  <option value="popularity.desc">Popularity Desc</option>
-                  <option value="vote_average.desc">Rating Desc</option>
-                  <option value="release_date.desc">Release Date Desc</option>
+                  <option value="popularity.desc" className="bg-slate-950 text-slate-200">Popularity Desc</option>
+                  <option value="vote_average.desc" className="bg-slate-950 text-slate-200">Rating Desc</option>
+                  <option value="release_date.desc" className="bg-slate-950 text-slate-200">Release Date Desc</option>
                 </select>
               </div>
 
@@ -403,42 +458,95 @@ export default function Search() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
-              {results.map((item) => {
-                const isPerson = item.media_type === 'person' || 'biography' in item;
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+                {results.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((item) => {
+                  const isPerson = item.media_type === 'person' || 'biography' in item;
 
-                if (isPerson) {
-                  // Render Actor Card
-                  const avatar = item.profile_path 
-                    ? (item.profile_path.startsWith('http') ? item.profile_path : `https://image.tmdb.org/t/p/w500${item.profile_path}`)
-                    : 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80';
+                  if (isPerson) {
+                    // Render Actor Card
+                    const avatar = item.profile_path 
+                      ? (item.profile_path.startsWith('http') ? item.profile_path : `https://image.tmdb.org/t/p/w500${item.profile_path}`)
+                      : 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80';
+                    return (
+                      <motion.div 
+                        key={item.id}
+                        whileHover={{ scale: 1.03, y: -4 }}
+                        className="glass rounded-2xl p-4 border border-white/5 flex flex-col items-center justify-center text-center group cursor-pointer"
+                      >
+                        <Link to={`/detail/person/${item.id}`} className="w-full">
+                          <img 
+                            src={avatar} 
+                            alt={item.name} 
+                            className="w-24 h-24 rounded-full object-cover border-2 border-purple-500/20 group-hover:border-purple-500 transition-colors mx-auto" 
+                          />
+                          <h4 className="font-bold text-sm text-white mt-4 font-display group-hover:text-purple-400 transition-colors">{item.name}</h4>
+                          <p className="text-[10px] text-slate-500 capitalize mt-1">Known for {item.known_for_department || 'Acting'}</p>
+                        </Link>
+                      </motion.div>
+                    );
+                  }
+
+                  // Render standard Movie/TV Card
                   return (
-                    <motion.div 
-                      key={item.id}
-                      whileHover={{ scale: 1.03, y: -4 }}
-                      className="glass rounded-2xl p-4 border border-white/5 flex flex-col items-center justify-center text-center group cursor-pointer"
-                    >
-                      <Link to={`/detail/person/${item.id}`} className="w-full">
-                        <img 
-                          src={avatar} 
-                          alt={item.name} 
-                          className="w-24 h-24 rounded-full object-cover border-2 border-purple-500/20 group-hover:border-purple-500 transition-colors mx-auto" 
-                        />
-                        <h4 className="font-bold text-sm text-white mt-4 font-display group-hover:text-purple-400 transition-colors">{item.name}</h4>
-                        <p className="text-[10px] text-slate-500 capitalize mt-1">Known for {item.known_for_department || 'Acting'}</p>
-                      </Link>
-                    </motion.div>
+                    <div key={item.id} className="flex justify-center">
+                      <MovieCard item={item} mediaType={item.media_type} />
+                    </div>
                   );
-                }
+                })}
+              </div>
 
-                // Render standard Movie/TV Card
-                return (
-                  <div key={item.id} className="flex justify-center">
-                    <MovieCard item={item} mediaType={item.media_type} />
+              {/* Pagination controls */}
+              {results.length > itemsPerPage && (
+                <div className="flex items-center justify-center gap-3 mt-12 pb-10">
+                  <button
+                    onClick={() => {
+                      setCurrentPage(prev => Math.max(prev - 1, 1));
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    disabled={currentPage === 1}
+                    className="p-2.5 rounded-xl border border-white/5 bg-slate-900/60 text-slate-300 hover:text-white transition-all hover:bg-purple-950/20 disabled:opacity-30 disabled:pointer-events-none cursor-pointer flex items-center gap-1.5 text-xs font-bold"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    <span>Prev</span>
+                  </button>
+
+                  <div className="flex items-center gap-1.5 bg-slate-950/60 p-1.5 rounded-xl border border-white/5">
+                    {Array.from({ length: Math.ceil(results.length / itemsPerPage) }).map((_, idx) => {
+                      const pageNum = idx + 1;
+                      return (
+                        <button
+                          key={pageNum}
+                          onClick={() => {
+                            setCurrentPage(pageNum);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className={`w-8.5 h-8.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                            currentPage === pageNum 
+                              ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/20' 
+                              : 'text-slate-400 hover:text-white hover:bg-white/5'
+                          }`}
+                        >
+                          {pageNum}
+                        </button>
+                      );
+                    })}
                   </div>
-                );
-              })}
-            </div>
+
+                  <button
+                    onClick={() => {
+                      setCurrentPage(prev => Math.min(prev + 1, Math.ceil(results.length / itemsPerPage)));
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    disabled={currentPage === Math.ceil(results.length / itemsPerPage)}
+                    className="p-2.5 rounded-xl border border-white/5 bg-slate-900/60 text-slate-300 hover:text-white transition-all hover:bg-purple-950/20 disabled:opacity-30 disabled:pointer-events-none cursor-pointer flex items-center gap-1.5 text-xs font-bold"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       )}

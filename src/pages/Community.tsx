@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../utils/api';
 import { useApp } from '../context/AppContext';
-import { MessageSquare, ThumbsUp, Star, Users, Sparkles, Flame, Search, Heart, Film, Trash2 } from 'lucide-react';
+import { MessageSquare, ThumbsUp, Star, Users, Sparkles, Flame, Search, Heart, Film, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 
@@ -11,6 +11,15 @@ export default function Community() {
   const [customLists, setCustomLists] = useState<any[]>([]);
   const [activeSegment, setActiveSegment] = useState<'reviews' | 'lists'>('reviews');
   const [searchTerm, setSearchTerm] = useState('');
+
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
+
+  // Reset page when tab/filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeSegment, searchTerm]);
 
   useEffect(() => {
     async function loadCommunityAssets() {
@@ -117,7 +126,7 @@ export default function Community() {
           filteredReviews.length === 0 ? (
             <div className="text-center py-20 text-slate-500 text-xs">No matching critiques registered.</div>
           ) : (
-            filteredReviews.map((rev) => {
+            filteredReviews.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((rev) => {
               const hasLiked = rev.likedBy?.includes(activeProfile?.id || '');
               return (
                 <div key={rev.id} className="p-6 glass rounded-2xl border border-white/5 space-y-4 text-xs hover:border-purple-500/20 transition-colors">
@@ -177,7 +186,7 @@ export default function Community() {
             <div className="text-center py-20 text-slate-500 text-xs">No custom watchlists shared inside community.</div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {filteredLists.map((list) => (
+              {filteredLists.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((list) => (
                 <div key={list.id} className="p-6 glass rounded-2xl border border-white/5 space-y-3 hover:border-purple-500/20 transition-all relative group">
                   <h4 className="font-display font-bold text-sm text-white truncate">{list.name}</h4>
                   <p className="text-slate-400 text-xs line-clamp-2 leading-relaxed">{list.description || 'No description provided.'}</p>
@@ -190,6 +199,66 @@ export default function Community() {
               ))}
             </div>
           )
+        )}
+
+        {/* Unified Pagination Controller */}
+        {((activeSegment === 'reviews' ? filteredReviews.length : filteredLists.length) > itemsPerPage) && (
+          <div className="flex items-center justify-center gap-3 mt-12 pt-6 border-t border-white/5">
+            <button
+              onClick={() => {
+                setCurrentPage(prev => Math.max(prev - 1, 1));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              disabled={currentPage === 1}
+              className="p-2.5 rounded-xl border border-white/5 bg-slate-900/60 text-slate-300 hover:text-white transition-all hover:bg-purple-950/20 disabled:opacity-30 disabled:pointer-events-none cursor-pointer flex items-center gap-1.5 text-xs font-bold"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>Prev</span>
+            </button>
+
+            <div className="flex items-center gap-1.5 bg-slate-950/60 p-1.5 rounded-xl border border-white/5">
+              {Array.from({ 
+                length: Math.ceil((activeSegment === 'reviews' ? filteredReviews.length : filteredLists.length) / itemsPerPage) 
+              }).map((_, idx) => {
+                const pageNum = idx + 1;
+                return (
+                  <button
+                    key={pageNum}
+                    onClick={() => {
+                      setCurrentPage(pageNum);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className={`w-8.5 h-8.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      currentPage === pageNum 
+                        ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/20' 
+                        : 'text-slate-400 hover:text-white hover:bg-white/5'
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              onClick={() => {
+                const totalPages = Math.ceil(
+                  (activeSegment === 'reviews' ? filteredReviews.length : filteredLists.length) / itemsPerPage
+                );
+                setCurrentPage(prev => Math.min(prev + 1, totalPages));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              disabled={
+                currentPage === Math.ceil(
+                  (activeSegment === 'reviews' ? filteredReviews.length : filteredLists.length) / itemsPerPage
+                )
+              }
+              className="p-2.5 rounded-xl border border-white/5 bg-slate-900/60 text-slate-300 hover:text-white transition-all hover:bg-purple-950/20 disabled:opacity-30 disabled:pointer-events-none cursor-pointer flex items-center gap-1.5 text-xs font-bold"
+            >
+              <span>Next</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         )}
       </div>
     </div>

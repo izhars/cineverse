@@ -221,48 +221,48 @@ export const api = {
   },
 
   // TMDB PROXIES
-  async getTrending(type: 'all' | 'movie' | 'tv' = 'all', time: 'day' | 'week' = 'week'): Promise<{ results: any[] }> {
-    const res = await fetch(`/api/tmdb/trending?type=${type}&time=${time}`);
+  async getTrending(type: 'all' | 'movie' | 'tv' = 'all', time: 'day' | 'week' = 'week', page?: number): Promise<any> {
+    const res = await fetch(`/api/tmdb/trending?type=${type}&time=${time}${page ? `&page=${page}` : ''}`);
     return res.json();
   },
 
-  async getPopularMovies(): Promise<{ results: Movie[] }> {
-    const res = await fetch('/api/tmdb/movie/popular');
+  async getPopularMovies(page?: number): Promise<any> {
+    const res = await fetch(`/api/tmdb/movie/popular${page ? `?page=${page}` : ''}`);
     return res.json();
   },
 
-  async getPopularTVShows(): Promise<{ results: TVShow[] }> {
-    const res = await fetch('/api/tmdb/tv/popular');
+  async getPopularTVShows(page?: number): Promise<any> {
+    const res = await fetch(`/api/tmdb/tv/popular${page ? `?page=${page}` : ''}`);
     return res.json();
   },
 
-  async getNowPlayingMovies(): Promise<{ results: Movie[] }> {
-    const res = await fetch('/api/tmdb/movie/now_playing');
+  async getNowPlayingMovies(page?: number): Promise<any> {
+    const res = await fetch(`/api/tmdb/movie/now_playing${page ? `?page=${page}` : ''}`);
     return res.json();
   },
 
-  async getUpcomingMovies(): Promise<{ results: Movie[] }> {
-    const res = await fetch('/api/tmdb/movie/upcoming');
+  async getUpcomingMovies(page?: number): Promise<any> {
+    const res = await fetch(`/api/tmdb/movie/upcoming${page ? `?page=${page}` : ''}`);
     return res.json();
   },
 
-  async getTopRatedMovies(): Promise<{ results: Movie[] }> {
-    const res = await fetch('/api/tmdb/movie/top_rated');
+  async getTopRatedMovies(page?: number): Promise<any> {
+    const res = await fetch(`/api/tmdb/movie/top_rated${page ? `?page=${page}` : ''}`);
     return res.json();
   },
 
-  async getAiringTodayTVShows(): Promise<{ results: TVShow[] }> {
-    const res = await fetch('/api/tmdb/tv/airing_today');
+  async getAiringTodayTVShows(page?: number): Promise<any> {
+    const res = await fetch(`/api/tmdb/tv/airing_today${page ? `?page=${page}` : ''}`);
     return res.json();
   },
 
-  async getOnTheAirTVShows(): Promise<{ results: TVShow[] }> {
-    const res = await fetch('/api/tmdb/tv/on_the_air');
+  async getOnTheAirTVShows(page?: number): Promise<any> {
+    const res = await fetch(`/api/tmdb/tv/on_the_air${page ? `?page=${page}` : ''}`);
     return res.json();
   },
 
-  async getTopRatedTVShows(): Promise<{ results: TVShow[] }> {
-    const res = await fetch('/api/tmdb/tv/top_rated');
+  async getTopRatedTVShows(page?: number): Promise<any> {
+    const res = await fetch(`/api/tmdb/tv/top_rated${page ? `?page=${page}` : ''}`);
     return res.json();
   },
 
@@ -271,8 +271,8 @@ export const api = {
     return res.json();
   },
 
-  async searchMulti(query: string): Promise<{ results: any[] }> {
-    const res = await fetch(`/api/tmdb/search?query=${encodeURIComponent(query)}`);
+  async searchMulti(query: string, page?: number): Promise<any> {
+    const res = await fetch(`/api/tmdb/search?query=${encodeURIComponent(query)}${page ? `&page=${page}` : ''}`);
     return res.json();
   },
 
@@ -321,7 +321,7 @@ export const api = {
     return res.json();
   },
 
-  async discoverMedia(filters: { genre?: string; provider?: string; sort?: string; year?: string; type?: 'movie' | 'tv'; company?: string; monetization?: string; region?: string }): Promise<{ results: any[] }> {
+  async discoverMedia(filters: { genre?: string; provider?: string; sort?: string; year?: string; type?: 'movie' | 'tv'; company?: string; monetization?: string; region?: string; page?: number }): Promise<any> {
     const params = new URLSearchParams();
     if (filters.genre) params.append('genre', filters.genre);
     if (filters.provider) params.append('provider', filters.provider);
@@ -331,6 +331,7 @@ export const api = {
     if (filters.company) params.append('company', filters.company);
     if (filters.monetization) params.append('monetization', filters.monetization);
     if (filters.region) params.append('region', filters.region);
+    if (filters.page) params.append('page', filters.page.toString());
     const res = await fetch(`/api/tmdb/discover?${params.toString()}`);
     return res.json();
   },

@@ -214,6 +214,101 @@ const fallbackMovies = [
     original_language: "en",
     popularity: 110.1,
     genres: [{ id: 18, name: "Drama" }, { id: 28, name: "Action" }, { id: 80, name: "Crime" }]
+  },
+  {
+    id: 324857,
+    title: "Spider-Man: Into the Spider-Verse",
+    original_title: "Spider-Man: Into the Spider-Verse",
+    overview: "Miles Morales becomes the Spider-Man of his universe, and must join with five spider-powered individuals from other dimensions to stop a threat for all realities.",
+    poster_path: "https://images.unsplash.com/photo-1635805737707-575885ab0820?auto=format&fit=crop&w=500&q=80",
+    backdrop_path: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=1200&q=80",
+    vote_average: 8.4,
+    vote_count: 14200,
+    release_date: "2018-12-06",
+    runtime: 117,
+    tagline: "More than one wears the mask.",
+    budget: 90000000,
+    revenue: 375541354,
+    status: "Released",
+    original_language: "en",
+    popularity: 185.3,
+    genres: [{ id: 16, name: "Animation" }, { id: 28, name: "Action" }, { id: 12, name: "Adventure" }, { id: 878, name: "Science Fiction" }]
+  },
+  {
+    id: 129,
+    title: "Spirited Away",
+    original_title: "千と千尋の神隠し",
+    overview: "A young girl, Chihiro, becomes trapped in a strange new world of spirits. After her parents undergo a mysterious transformation, she must call upon the courage she never knew she had to free her family.",
+    poster_path: "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=500&q=80",
+    backdrop_path: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=1200&q=80",
+    vote_average: 8.5,
+    vote_count: 15800,
+    release_date: "2001-07-20",
+    runtime: 125,
+    tagline: "Nothing that happens is ever forgotten, even if you can't remember it.",
+    budget: 19000000,
+    revenue: 395880000,
+    status: "Released",
+    original_language: "ja",
+    popularity: 95.8,
+    genres: [{ id: 16, name: "Animation" }, { id: 14, name: "Fantasy" }, { id: 10751, name: "Family" }]
+  },
+  {
+    id: 18785,
+    title: "The Hangover",
+    original_title: "The Hangover",
+    overview: "Three buddies wake up from a bachelor party in Las Vegas with no memory of the previous night and the bachelor missing. They make their way around the city in order to find their friend before his wedding.",
+    poster_path: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=500&q=80",
+    backdrop_path: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=80",
+    vote_average: 7.3,
+    vote_count: 16000,
+    release_date: "2009-06-02",
+    runtime: 100,
+    tagline: "Some guys just can't handle Vegas.",
+    budget: 35000000,
+    revenue: 467000000,
+    status: "Released",
+    original_language: "en",
+    popularity: 88.4,
+    genres: [{ id: 35, name: "Comedy" }]
+  },
+  {
+    id: 138843,
+    title: "The Conjuring",
+    original_title: "The Conjuring",
+    overview: "Paranormal investigators Ed and Lorraine Warren work to help a family terrorized by a dark presence in their farmhouse.",
+    poster_path: "https://images.unsplash.com/photo-1509248961158-e54f6934749c?auto=format&fit=crop&w=500&q=80",
+    backdrop_path: "https://images.unsplash.com/photo-1505635552518-3448ff116af3?auto=format&fit=crop&w=1200&q=80",
+    vote_average: 7.5,
+    vote_count: 11000,
+    release_date: "2013-07-17",
+    runtime: 112,
+    tagline: "Based on the true case files of the Warrens.",
+    budget: 20000000,
+    revenue: 319500000,
+    status: "Released",
+    original_language: "en",
+    popularity: 75.9,
+    genres: [{ id: 27, name: "Horror" }, { id: 9648, name: "Mystery" }, { id: 53, name: "Thriller" }]
+  },
+  {
+    id: 372058,
+    title: "Your Name.",
+    original_title: "君の名は。",
+    overview: "High schoolers Mitsuha and Taki are complete strangers living separate lives. But one night, they suddenly switch places. Mitsuha wakes up in Taki's body, and he in hers. This bizarre occurrence continues to happen randomly, and the two must adjust their lives around each other.",
+    poster_path: "https://images.unsplash.com/photo-1541562232579-512a21360020?auto=format&fit=crop&w=500&q=80",
+    backdrop_path: "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=1200&q=80",
+    vote_average: 8.5,
+    vote_count: 10800,
+    release_date: "2016-08-26",
+    runtime: 106,
+    tagline: "This film is a miracle.",
+    budget: 3700000,
+    revenue: 382238181,
+    status: "Released",
+    original_language: "ja",
+    popularity: 112.5,
+    genres: [{ id: 16, name: "Animation" }, { id: 18, name: "Drama" }, { id: 10749, name: "Romance" }]
   }
 ];
 
@@ -961,10 +1056,10 @@ async function fetchTmdb(path: string, queryParams: Record<string, string> = {})
 }
 
 app.get("/api/tmdb/trending", async (req, res) => {
-  const { type, time } = req.query; // type: movie/tv/all, time: day/week
+  const { type, time, page } = req.query; // type: movie/tv/all, time: day/week
   if (process.env.TMDB_API_KEY) {
     try {
-      const data = await fetchTmdb(`/trending/${type || 'all'}/${time || 'week'}`);
+      const data = await fetchTmdb(`/trending/${type || 'all'}/${time || 'week'}`, { page: page as string });
       return res.json(data);
     } catch (e) {
       console.error("TMDB trending fetch failed, falling back to mock", e);
@@ -976,74 +1071,81 @@ app.get("/api/tmdb/trending", async (req, res) => {
     ...fallbackMovies.map(m => ({ ...m, media_type: "movie" })),
     ...fallbackTVShows.map(t => ({ ...t, media_type: "tv" }))
   ];
-  res.json({ results });
+  res.json({ results, page: Number(page || 1), total_pages: 5, total_results: results.length * 5 });
 });
 
 app.get("/api/tmdb/movie/popular", async (req, res) => {
+  const { page } = req.query;
   if (process.env.TMDB_API_KEY) {
     try {
-      const data = await fetchTmdb("/movie/popular");
+      const data = await fetchTmdb("/movie/popular", { page: page as string });
       return res.json(data);
     } catch (e) {
       console.error("TMDB popular fetch failed", e);
     }
   }
-  res.json({ results: fallbackMovies });
+  res.json({ results: fallbackMovies, page: Number(page || 1), total_pages: 5, total_results: fallbackMovies.length * 5 });
 });
 
 app.get("/api/tmdb/tv/popular", async (req, res) => {
+  const { page } = req.query;
   if (process.env.TMDB_API_KEY) {
     try {
-      const data = await fetchTmdb("/tv/popular");
+      const data = await fetchTmdb("/tv/popular", { page: page as string });
       return res.json(data);
     } catch (e) {
       console.error("TMDB popular tv fetch failed", e);
     }
   }
-  res.json({ results: fallbackTVShows });
+  res.json({ results: fallbackTVShows, page: Number(page || 1), total_pages: 5, total_results: fallbackTVShows.length * 5 });
 });
 
 app.get("/api/tmdb/movie/now_playing", async (req, res) => {
+  const { page } = req.query;
   if (process.env.TMDB_API_KEY) {
     try {
-      const data = await fetchTmdb("/movie/now_playing");
+      const data = await fetchTmdb("/movie/now_playing", { page: page as string });
       return res.json(data);
     } catch (e) {
       console.error("TMDB now playing fetch failed", e);
     }
   }
-  res.json({ results: fallbackMovies.slice(1, 4) });
+  const results = fallbackMovies.slice(1, 4);
+  res.json({ results, page: Number(page || 1), total_pages: 5, total_results: results.length * 5 });
 });
 
 app.get("/api/tmdb/movie/upcoming", async (req, res) => {
+  const { page } = req.query;
   if (process.env.TMDB_API_KEY) {
     try {
-      const data = await fetchTmdb("/movie/upcoming");
+      const data = await fetchTmdb("/movie/upcoming", { page: page as string });
       return res.json(data);
     } catch (e) {
       console.error("TMDB upcoming fetch failed", e);
     }
   }
-  res.json({ results: [{ ...fallbackMovies[2], title: "Upcoming Sci-Fi Epic", id: 99999, release_date: "2026-12-25" }] });
+  const results = [{ ...fallbackMovies[2], title: "Upcoming Sci-Fi Epic", id: 99999, release_date: "2026-12-25" }];
+  res.json({ results, page: Number(page || 1), total_pages: 5, total_results: results.length * 5 });
 });
 
 app.get("/api/tmdb/movie/top_rated", async (req, res) => {
+  const { page } = req.query;
   if (process.env.TMDB_API_KEY) {
     try {
-      const data = await fetchTmdb("/movie/top_rated");
+      const data = await fetchTmdb("/movie/top_rated", { page: page as string });
       return res.json(data);
     } catch (e) {
       console.error("TMDB top rated fetch failed", e);
     }
   }
-  res.json({ results: fallbackMovies });
+  res.json({ results: fallbackMovies, page: Number(page || 1), total_pages: 5, total_results: fallbackMovies.length * 5 });
 });
 
 app.get("/api/tmdb/search", async (req, res) => {
-  const { query } = req.query;
+  const { query, page } = req.query;
   if (process.env.TMDB_API_KEY) {
     try {
-      const data = await fetchTmdb("/search/multi", { query: query as string });
+      const data = await fetchTmdb("/search/multi", { query: query as string, page: page as string });
       return res.json(data);
     } catch (e) {
       console.error("TMDB search fetch failed", e);
@@ -1062,18 +1164,18 @@ app.get("/api/tmdb/search", async (req, res) => {
   });
 
   if (staticResults.length > 0) {
-    return res.json({ results: staticResults });
+    return res.json({ results: staticResults, page: Number(page || 1), total_pages: 1, total_results: staticResults.length });
   }
 
   // Let's call Gemini to generate a brilliant movie matching the query so searches always succeed!
   if (ai) {
     try {
       const data = await generateMovieDataWithGemini(query as string);
-      return res.json({ results: [{ ...data, media_type: "movie" }] });
+      return res.json({ results: [{ ...data, media_type: "movie" }], page: Number(page || 1), total_pages: 1, total_results: 1 });
     } catch (e) {}
   }
 
-  res.json({ results: fallbackMovies.slice(0, 1) });
+  res.json({ results: fallbackMovies.slice(0, 1), page: Number(page || 1), total_pages: 1, total_results: 1 });
 });
 
 // Media details
@@ -1331,7 +1433,7 @@ app.get("/api/tmdb/person/:id/combined_credits", async (req, res) => {
 
 // Discover endpoint
 app.get("/api/tmdb/discover", async (req, res) => {
-  const { genre, provider, sort, year, type, company, monetization, region } = req.query;
+  const { genre, provider, sort, year, type, company, monetization, region, page } = req.query;
   // If TMDB key available, do discover search
   if (process.env.TMDB_API_KEY) {
     try {
@@ -1340,6 +1442,7 @@ app.get("/api/tmdb/discover", async (req, res) => {
       if (year) queryParams["primary_release_year"] = year as string;
       if (sort) queryParams["sort_by"] = sort as string;
       if (company) queryParams["with_companies"] = company as string;
+      if (page) queryParams["page"] = page as string;
       if (provider) {
         queryParams["with_watch_providers"] = provider as string;
         queryParams["watch_region"] = (region as string) || "US";
@@ -1357,43 +1460,46 @@ app.get("/api/tmdb/discover", async (req, res) => {
 
   // Fallback - filter list
   const list = type === "tv" ? fallbackTVShows : fallbackMovies;
-  res.json({ results: list });
+  res.json({ results: list, page: Number(page || 1), total_pages: 5, total_results: list.length * 5 });
 });
 
 app.get("/api/tmdb/tv/airing_today", async (req, res) => {
+  const { page } = req.query;
   if (process.env.TMDB_API_KEY) {
     try {
-      const data = await fetchTmdb("/tv/airing_today");
+      const data = await fetchTmdb("/tv/airing_today", { page: page as string });
       return res.json(data);
     } catch (e) {
       console.error("TMDB tv airing today failed", e);
     }
   }
-  res.json({ results: fallbackTVShows });
+  res.json({ results: fallbackTVShows, page: Number(page || 1), total_pages: 5, total_results: fallbackTVShows.length * 5 });
 });
 
 app.get("/api/tmdb/tv/on_the_air", async (req, res) => {
+  const { page } = req.query;
   if (process.env.TMDB_API_KEY) {
     try {
-      const data = await fetchTmdb("/tv/on_the_air");
+      const data = await fetchTmdb("/tv/on_the_air", { page: page as string });
       return res.json(data);
     } catch (e) {
       console.error("TMDB tv on the air failed", e);
     }
   }
-  res.json({ results: fallbackTVShows });
+  res.json({ results: fallbackTVShows, page: Number(page || 1), total_pages: 5, total_results: fallbackTVShows.length * 5 });
 });
 
 app.get("/api/tmdb/tv/top_rated", async (req, res) => {
+  const { page } = req.query;
   if (process.env.TMDB_API_KEY) {
     try {
-      const data = await fetchTmdb("/tv/top_rated");
+      const data = await fetchTmdb("/tv/top_rated", { page: page as string });
       return res.json(data);
     } catch (e) {
       console.error("TMDB tv top rated failed", e);
     }
   }
-  res.json({ results: fallbackTVShows });
+  res.json({ results: fallbackTVShows, page: Number(page || 1), total_pages: 5, total_results: fallbackTVShows.length * 5 });
 });
 
 app.get("/api/tmdb/latest-trailers", async (req, res) => {
