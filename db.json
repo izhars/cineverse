@@ -1,0 +1,115 @@
+{
+  "users": [
+    {
+      "email": "guest@cineverse.com",
+      "username": "Guest Cinephile",
+      "password": "password123",
+      "profiles": [
+        {
+          "id": "p1",
+          "name": "Cinematic Shariq",
+          "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80",
+          "favorites": [
+            {
+              "id": 1339713,
+              "mediaType": "movie",
+              "title": "Obsession",
+              "poster": "https://image.tmdb.org/t/p/w500/bRwnj8WEKBCvmfeUNOukJPwB43K.jpg",
+              "rating": 8.3
+            }
+          ],
+          "watchlist": [],
+          "history": [
+            {
+              "id": 872585,
+              "mediaType": "movie",
+              "title": "Oppenheimer",
+              "poster": "https://image.tmdb.org/t/p/w500/8Gxv8gS68196R6m090Bj.jpg",
+              "progress": 85,
+              "updatedAt": "2026-07-10T05:21:25.890Z"
+            }
+          ],
+          "ratings": {
+            "movie:157336": 10,
+            "tv:1396": 10
+          },
+          "reviews": [
+            "r1",
+            "r_1783668152667"
+          ],
+          "achievements": [
+            "ach1",
+            "ach_critic",
+            "ach_fav"
+          ]
+        }
+      ],
+      "activeProfileId": "p1"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "r_1783668152667",
+      "mediaId": 1339713,
+      "mediaType": "movie",
+      "mediaTitle": "Obsession",
+      "mediaPoster": "https://image.tmdb.org/t/p/w500/bRwnj8WEKBCvmfeUNOukJPwB43K.jpg",
+      "profileId": "p1",
+      "profileName": "Cinematic Shariq",
+      "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80",
+      "rating": 5,
+      "text": "Absolutely loved the experience! The interface is clean, fast, and easy to use. Everything worked smoothly without any issues.",
+      "likes": 0,
+      "likedBy": [],
+      "comments": [],
+      "createdAt": "2026-07-10T07:22:32.667Z"
+    },
+    {
+      "id": "r1",
+      "mediaId": 157336,
+      "mediaType": "movie",
+      "mediaTitle": "Interstellar",
+      "mediaPoster": "https://image.tmdb.org/t/p/w500/gEU2Qv61fdVge10v7f27uJuWzZ3.jpg",
+      "profileId": "p1",
+      "profileName": "Cinematic Shariq",
+      "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80",
+      "rating": 10,
+      "text": "An absolute masterpiece of modern cinema. Nolan's direction, Hans Zimmer's incredible, organ-heavy score, and Matthew McConaughey's career-best performance create an emotionally devastating, visually stunning sci-fi epic. The tesseract scene still gives me chills.",
+      "likes": 24,
+      "likedBy": [],
+      "comments": [],
+      "createdAt": "2026-07-10T01:21:25.890Z"
+    }
+  ],
+  "customLists": [
+    {
+      "id": "list1",
+      "name": "Mind Benders",
+      "description": "Movies that will melt your brain and leave you thinking for days.",
+      "items": [
+        {
+          "id": 157336,
+          "mediaType": "movie"
+        },
+        {
+          "id": 27205,
+          "mediaType": "movie"
+        }
+      ],
+      "isPublic": true,
+      "createdBy": "p1",
+      "createdAt": "2026-07-10T05:21:25.890Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "n1",
+      "title": "Upcoming Release",
+      "message": "Dune: Part Two is now playing in theaters! Add it to your watchlist to track streaming release details.",
+      "type": "release",
+      "createdAt": "2026-07-10T05:21:25.890Z",
+      "read": false
+    }
+  ],
+  "reports": []
+}

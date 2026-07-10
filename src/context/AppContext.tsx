@@ -26,10 +26,12 @@ interface AppContextType {
   tmdbAccount: any | null;
   requestTmdbToken: () => Promise<string | null>;
   authenticateTmdbSession: (requestToken: string) => Promise<boolean>;
+  authenticateTmdbMockSession: () => Promise<boolean>;
   logoutTmdb: () => void;
   toggleTmdbFavoriteAction: (mediaType: 'movie' | 'tv', mediaId: number, favorite: boolean) => Promise<boolean>;
   toggleTmdbWatchlistAction: (mediaType: 'movie' | 'tv', mediaId: number, watchlist: boolean) => Promise<boolean>;
   rateTmdbMediaAction: (mediaType: 'movie' | 'tv', mediaId: number, value: number) => Promise<boolean>;
+  deleteReviewAction: (reviewId: string) => Promise<boolean>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -150,7 +152,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setActiveProfile(null);
     localStorage.removeItem('cineverse_user');
-    showToast('Logged out of CineVerse.', 'info');
+    localStorage.removeItem('tmdb_session_id');
+    localStorage.removeItem('tmdb_account');
+    setTmdbSessionId(null);
+    setTmdbAccount(null);
+    showToast('Logged out of CineVerse and TMDB.', 'info');
   };
 
   const changeProfile = async (profileId: string) => {
@@ -308,6 +314,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const authenticateTmdbMockSession = async () => {
+    try {
+      const sessionId = 'mock_session_id_abcdef';
+      localStorage.setItem('tmdb_session_id', sessionId);
+      setTmdbSessionId(sessionId);
+
+      const accRes = await api.getTmdbAccount(sessionId);
+      if (accRes.success && accRes.account) {
+        localStorage.setItem('tmdb_account', JSON.stringify(accRes.account));
+        setTmdbAccount(accRes.account);
+        showToast('Successfully linked TMDB Simulated Sandbox Session!', 'success');
+        return true;
+      }
+      return false;
+    } catch (e) {
+      showToast('Error setting up TMDB Simulated session', 'error');
+      return false;
+    }
+  };
+
   const logoutTmdb = () => {
     localStorage.removeItem('tmdb_session_id');
     localStorage.removeItem('tmdb_account');
@@ -393,6 +419,38 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const deleteReviewAction = async (reviewId: string) => {
+    if (!activeProfile) {
+      showToast('Please login to delete your critique review.', 'error');
+      return false;
+    }
+    try {
+      const res = await api.deleteCommunityReview({ reviewId, profileId: activeProfile.id });
+      if (res.success) {
+        const updatedProfile = {
+          ...activeProfile,
+          reviews: (activeProfile.reviews || []).filter(id => id !== reviewId)
+        };
+        setActiveProfile(updatedProfile);
+
+        if (user) {
+          const updatedProfiles = user.profiles.map(p => p.id === activeProfile.id ? updatedProfile : p);
+          const updatedUser = { ...user, profiles: updatedProfiles };
+          setUser(updatedUser);
+          localStorage.setItem('cineverse_user', JSON.stringify(updatedUser));
+        }
+        showToast('Your critique was deleted successfully.', 'success');
+        return true;
+      } else {
+        showToast(res.error || 'Failed to delete review.', 'error');
+        return false;
+      }
+    } catch (e) {
+      showToast('Error communicating with backend to delete review.', 'error');
+      return false;
+    }
+  };
+
   return (
     <AppContext.Provider value={{
       user,
@@ -416,10 +474,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       tmdbAccount,
       requestTmdbToken,
       authenticateTmdbSession,
+      authenticateTmdbMockSession,
       logoutTmdb,
       toggleTmdbFavoriteAction,
       toggleTmdbWatchlistAction,
-      rateTmdbMediaAction
+      rateTmdbMediaAction,
+      deleteReviewAction
     }}>
       {children}
     </AppContext.Provider>

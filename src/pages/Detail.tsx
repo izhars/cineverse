@@ -26,7 +26,8 @@ import {
   Languages,
   Image as ImageIcon,
   Video,
-  Layers
+  Layers,
+  Trash2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import MediaRow from '../components/MediaRow';
@@ -44,7 +45,8 @@ export default function Detail() {
     tmdbSessionId,
     toggleTmdbFavoriteAction,
     toggleTmdbWatchlistAction,
-    rateTmdbMediaAction
+    rateTmdbMediaAction,
+    deleteReviewAction
   } = useApp();
 
   const [detail, setDetail] = useState<any>(null);
@@ -999,6 +1001,14 @@ export default function Detail() {
         setReviews(prev => prev.map(r => r.id === reviewId ? { ...r, likes: res.likes, likedBy: res.likedBy } : r));
       }
     } catch (e) {}
+  };
+
+  // Delete review
+  const handleDeleteReview = async (reviewId: string) => {
+    const success = await deleteReviewAction(reviewId);
+    if (success) {
+      setReviews(prev => prev.filter(r => r.id !== reviewId));
+    }
   };
 
   // Submit comments inside reviews
@@ -2246,9 +2256,20 @@ export default function Detail() {
                         </div>
 
                         {/* Display score */}
-                        <div className="ml-auto flex items-center gap-1 text-yellow-400 bg-slate-950/50 px-2 py-1 rounded-lg">
-                          <Star className="w-3.5 h-3.5 fill-current" />
-                          <span className="font-bold text-[10px]">{rev.rating}/10</span>
+                        <div className="ml-auto flex items-center gap-2">
+                          {rev.profileId === activeProfile?.id && (
+                            <button
+                              onClick={() => handleDeleteReview(rev.id)}
+                              className="p-1.5 bg-red-950/30 hover:bg-red-900/50 text-red-400 hover:text-red-300 rounded-lg border border-red-500/10 transition-all cursor-pointer"
+                              title="Delete Critique"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          <div className="flex items-center gap-1 text-yellow-400 bg-slate-950/50 px-2 py-1 rounded-lg">
+                            <Star className="w-3.5 h-3.5 fill-current" />
+                            <span className="font-bold text-[10px]">{rev.rating}/10</span>
+                          </div>
                         </div>
                       </div>
 

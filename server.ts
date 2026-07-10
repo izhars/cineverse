@@ -56,17 +56,6 @@ function getDb() {
               ratings: { "movie:157336": 10, "tv:1396": 10 },
               reviews: ["r1"],
               achievements: ["ach1"]
-            },
-            {
-              id: "p2",
-              name: "Sci-Fi Fanatic",
-              avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80",
-              favorites: [],
-              watchlist: [],
-              history: [],
-              ratings: {},
-              reviews: [],
-              achievements: []
             }
           ],
           activeProfileId: "p1"
@@ -85,17 +74,8 @@ function getDb() {
           rating: 10,
           text: "An absolute masterpiece of modern cinema. Nolan's direction, Hans Zimmer's incredible, organ-heavy score, and Matthew McConaughey's career-best performance create an emotionally devastating, visually stunning sci-fi epic. The tesseract scene still gives me chills.",
           likes: 24,
-          likedBy: ["p2"],
-          comments: [
-            {
-              id: "c1",
-              profileId: "p2",
-              profileName: "Sci-Fi Fanatic",
-              avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80",
-              text: "Agree 100%! Zimmer's soundtrack elevates this movie to a divine level. Have you watched his live concerts?",
-              createdAt: new Date().toISOString()
-            }
-          ],
+          likedBy: [],
+          comments: [],
           createdAt: new Date(Date.now() - 3600000 * 4).toISOString()
         }
       ],
@@ -651,6 +631,36 @@ app.post("/api/community/reviews/comment", (req, res) => {
 
   writeDb(db);
   res.json({ success: true, comment: newComment, comments: review.comments });
+});
+
+app.post("/api/community/reviews/delete", (req, res) => {
+  const { reviewId, profileId } = req.body;
+  const db = getDb();
+
+  const review = db.reviews.find((r: any) => r.id === reviewId);
+  if (!review) return res.status(404).json({ error: "Review not found" });
+
+  // Security validation
+  if (review.profileId !== profileId) {
+    return res.status(403).json({ error: "You are unauthorized to delete this review." });
+  }
+
+  // Delete from main list
+  db.reviews = db.reviews.filter((r: any) => r.id !== reviewId);
+
+  // Delete from user profiles array
+  db.users.forEach((u: any) => {
+    u.profiles.forEach((p: any) => {
+      if (p.id === profileId) {
+        if (p.reviews) {
+          p.reviews = p.reviews.filter((id: string) => id !== reviewId);
+        }
+      }
+    });
+  });
+
+  writeDb(db);
+  res.json({ success: true });
 });
 
 // Notifications
@@ -1646,7 +1656,7 @@ app.post("/api/tmdb/auth/session", async (req, res) => {
 
 app.get("/api/tmdb/auth/account", async (req, res) => {
   const { session_id } = req.query;
-  if (process.env.TMDB_API_KEY) {
+  if (process.env.TMDB_API_KEY && session_id && session_id !== "mock_session_id_abcdef") {
     try {
       const data = await fetchTmdbWithMethod("/account", "GET", null, { session_id: session_id as string });
       return res.json({ success: true, account: data });
@@ -1672,7 +1682,7 @@ app.get("/api/tmdb/auth/account", async (req, res) => {
 
 app.post("/api/tmdb/account/favorite", async (req, res) => {
   const { session_id, account_id, media_type, media_id, favorite } = req.body;
-  if (process.env.TMDB_API_KEY) {
+  if (process.env.TMDB_API_KEY && session_id && session_id !== "mock_session_id_abcdef") {
     try {
       const data = await fetchTmdbWithMethod(`/account/${account_id}/favorite`, "POST", {
         media_type,
@@ -1691,7 +1701,7 @@ app.post("/api/tmdb/account/favorite", async (req, res) => {
 
 app.post("/api/tmdb/account/watchlist", async (req, res) => {
   const { session_id, account_id, media_type, media_id, watchlist } = req.body;
-  if (process.env.TMDB_API_KEY) {
+  if (process.env.TMDB_API_KEY && session_id && session_id !== "mock_session_id_abcdef") {
     try {
       const data = await fetchTmdbWithMethod(`/account/${account_id}/watchlist`, "POST", {
         media_type,
@@ -1710,7 +1720,7 @@ app.post("/api/tmdb/account/watchlist", async (req, res) => {
 
 app.post("/api/tmdb/media/rate", async (req, res) => {
   const { session_id, media_type, media_id, value } = req.body;
-  if (process.env.TMDB_API_KEY) {
+  if (process.env.TMDB_API_KEY && session_id && session_id !== "mock_session_id_abcdef") {
     try {
       const data = await fetchTmdbWithMethod(`/${media_type}/${media_id}/rating`, "POST", {
         value: parseFloat(value)
@@ -1727,7 +1737,7 @@ app.post("/api/tmdb/media/rate", async (req, res) => {
 
 app.get("/api/tmdb/account/watchlist", async (req, res) => {
   const { session_id, account_id } = req.query;
-  if (process.env.TMDB_API_KEY && account_id && session_id) {
+  if (process.env.TMDB_API_KEY && account_id && session_id && session_id !== "mock_session_id_abcdef") {
     try {
       const movies = await fetchTmdbWithMethod(`/account/${account_id}/watchlist/movies`, "GET", null, { session_id: session_id as string });
       const tv = await fetchTmdbWithMethod(`/account/${account_id}/watchlist/tv`, "GET", null, { session_id: session_id as string });
@@ -1783,7 +1793,7 @@ app.get("/api/tmdb/account/watchlist", async (req, res) => {
 
 app.get("/api/tmdb/account/ratings", async (req, res) => {
   const { session_id, account_id } = req.query;
-  if (process.env.TMDB_API_KEY && account_id && session_id) {
+  if (process.env.TMDB_API_KEY && account_id && session_id && session_id !== "mock_session_id_abcdef") {
     try {
       const movies = await fetchTmdbWithMethod(`/account/${account_id}/rated/movies`, "GET", null, { session_id: session_id as string });
       const tv = await fetchTmdbWithMethod(`/account/${account_id}/rated/tv`, "GET", null, { session_id: session_id as string });

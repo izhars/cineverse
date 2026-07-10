@@ -130,6 +130,15 @@ export const api = {
     return res.json();
   },
 
+  async deleteCommunityReview(payload: { reviewId: string; profileId: string }): Promise<{ success: boolean; error?: string }> {
+    const res = await fetch('/api/community/reviews/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+
   // Notifications
   async getNotifications(): Promise<Notification[]> {
     const res = await fetch('/api/user/notifications');

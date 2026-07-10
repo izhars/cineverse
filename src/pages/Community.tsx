@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../utils/api';
 import { useApp } from '../context/AppContext';
-import { MessageSquare, ThumbsUp, Star, Users, Sparkles, Flame, Search, Heart, Film } from 'lucide-react';
+import { MessageSquare, ThumbsUp, Star, Users, Sparkles, Flame, Search, Heart, Film, Trash2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 
 export default function Community() {
-  const { activeProfile, showToast } = useApp();
+  const { activeProfile, showToast, deleteReviewAction } = useApp();
   const [reviews, setReviews] = useState<any[]>([]);
   const [customLists, setCustomLists] = useState<any[]>([]);
   const [activeSegment, setActiveSegment] = useState<'reviews' | 'lists'>('reviews');
@@ -40,6 +40,13 @@ export default function Community() {
         showToast("Upvote logged in database!", "success");
       }
     } catch (e) {}
+  };
+
+  const handleDeleteReview = async (reviewId: string) => {
+    const success = await deleteReviewAction(reviewId);
+    if (success) {
+      setReviews(prev => prev.filter(r => r.id !== reviewId));
+    }
   };
 
   // Search filter
@@ -123,10 +130,21 @@ export default function Community() {
                       <span className="text-[10px] text-slate-500">{new Date(rev.createdAt).toLocaleDateString()}</span>
                     </div>
 
-                    <Link to={`/detail/${rev.mediaType || 'movie'}/${rev.mediaId}`} className="ml-auto group flex items-center gap-2 bg-slate-950/60 hover:bg-purple-950/30 px-3 py-1.5 rounded-xl border border-white/5 transition-all text-[11px] font-bold">
-                      <span className="text-slate-300 truncate max-w-40">{rev.mediaTitle}</span>
-                      <span className="text-purple-400 group-hover:translate-x-1 transition-transform">→</span>
-                    </Link>
+                    <div className="ml-auto flex items-center gap-2">
+                      {rev.profileId === activeProfile?.id && (
+                        <button
+                          onClick={() => handleDeleteReview(rev.id)}
+                          className="p-1.5 bg-red-950/30 hover:bg-red-900/50 text-red-400 hover:text-red-300 rounded-lg border border-red-500/10 transition-all cursor-pointer"
+                          title="Delete Critique"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                      <Link to={`/detail/${rev.mediaType || 'movie'}/${rev.mediaId}`} className="group flex items-center gap-2 bg-slate-950/60 hover:bg-purple-950/30 px-3 py-1.5 rounded-xl border border-white/5 transition-all text-[11px] font-bold">
+                        <span className="text-slate-300 truncate max-w-40">{rev.mediaTitle}</span>
+                        <span className="text-purple-400 group-hover:translate-x-1 transition-transform">→</span>
+                      </Link>
+                    </div>
                   </div>
 
                   {/* Review Text */}

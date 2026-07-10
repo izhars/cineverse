@@ -511,16 +511,29 @@ export default function Navbar() {
             </div>
 
             <div className="pt-6 border-t border-white/5 space-y-4">
-              <div className="flex items-center gap-3">
-                <img 
-                  src={activeProfile?.avatar} 
-                  alt={activeProfile?.name} 
-                  className="w-10 h-10 rounded-full border-2 border-purple-500"
-                />
-                <div>
-                  <h4 className="text-sm font-bold text-white">{activeProfile?.name}</h4>
-                  <p className="text-xs text-slate-500">{user?.email}</p>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <img 
+                    src={activeProfile?.avatar} 
+                    alt={activeProfile?.name} 
+                    className="w-10 h-10 rounded-full border-2 border-purple-500"
+                  />
+                  <div>
+                    <h4 className="text-sm font-bold text-white">{activeProfile?.name}</h4>
+                    <p className="text-xs text-slate-500">{user?.email}</p>
+                  </div>
                 </div>
+                <button
+                  onClick={() => {
+                    logout();
+                    setMobileMenuOpen(false);
+                    navigate('/login');
+                  }}
+                  className="p-2.5 bg-red-950/40 hover:bg-red-900/50 text-red-400 hover:text-red-300 rounded-xl border border-red-500/20 transition-all cursor-pointer"
+                  title="Log Out"
+                >
+                  <LogOut className="w-5 h-5" />
+                </button>
               </div>
             </div>
           </motion.div>
