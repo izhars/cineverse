@@ -1,0 +1,6 @@
+{
+  "name": "CineVerse Premium",
+  "description": "A next-generation premium movie and TV discovery platform powered by TMDB and Gemini AI, featuring advanced search, glassmorphism UI, interactive AI chat assistant, personalized dashboards, and community reviews.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
