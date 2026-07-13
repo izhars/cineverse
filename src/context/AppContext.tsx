@@ -32,6 +32,8 @@ interface AppContextType {
   toggleTmdbWatchlistAction: (mediaType: 'movie' | 'tv', mediaId: number, watchlist: boolean) => Promise<boolean>;
   rateTmdbMediaAction: (mediaType: 'movie' | 'tv', mediaId: number, value: number) => Promise<boolean>;
   deleteReviewAction: (reviewId: string) => Promise<boolean>;
+  displayAdultContent: boolean;
+  setDisplayAdultContent: (val: boolean) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -46,6 +48,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // TMDB Session state
   const [tmdbSessionId, setTmdbSessionId] = useState<string | null>(null);
   const [tmdbAccount, setTmdbAccount] = useState<any | null>(null);
+
+  // Adult Content Setting State (persisted in localStorage)
+  const [displayAdultContent, setDisplayAdultContentState] = useState<boolean>(() => {
+    return localStorage.getItem('cineverse_display_adult') === 'true';
+  });
+
+  const setDisplayAdultContent = (val: boolean) => {
+    setDisplayAdultContentState(val);
+    localStorage.setItem('cineverse_display_adult', val ? 'true' : 'false');
+  };
 
   // Load user and TMDB session from localStorage on init
   useEffect(() => {
@@ -479,7 +491,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       toggleTmdbFavoriteAction,
       toggleTmdbWatchlistAction,
       rateTmdbMediaAction,
-      deleteReviewAction
+      deleteReviewAction,
+      displayAdultContent,
+      setDisplayAdultContent
     }}>
       {children}
     </AppContext.Provider>

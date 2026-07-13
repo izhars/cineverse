@@ -36,7 +36,9 @@ export default function Dashboard() {
     tmdbAccount,
     requestTmdbToken,
     authenticateTmdbSession,
-    logoutTmdb
+    logoutTmdb,
+    displayAdultContent,
+    setDisplayAdultContent
   } = useApp();
   const [activeTab, setActiveTab] = useState<'library' | 'stats' | 'achievements' | 'settings' | 'tmdb'>('library');
 
@@ -506,46 +508,70 @@ export default function Dashboard() {
           {activeTab === 'settings' && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               
-              {/* Profile Editor */}
-              <div className="lg:col-span-2 glass rounded-3xl p-6 border border-white/5 space-y-6">
-                <h3 className="font-bold text-lg font-display text-slate-300">Generate Secondary Profile</h3>
-                
-                <form onSubmit={handleCreateProfile} className="space-y-5">
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-black uppercase text-slate-500">Profile Name</label>
-                    <input 
-                      type="text" 
-                      placeholder="e.g. Anime Binger" 
-                      value={newProfileName}
-                      onChange={(e) => setNewProfileName(e.target.value)}
-                      className="w-full bg-slate-950 border border-white/10 rounded-xl py-2.5 px-3.5 text-xs focus:outline-none focus:border-purple-500 text-white"
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase text-slate-500">Avatar selection</label>
-                    <div className="flex gap-4">
-                      {avatars.map((av, idx) => (
-                        <button 
-                          key={idx}
-                          type="button"
-                          onClick={() => setSelectedAvatar(av)}
-                          className={`w-14 h-14 rounded-full overflow-hidden border-2 transition-all ${selectedAvatar === av ? 'border-purple-500 scale-105' : 'border-transparent hover:border-white/20'}`}
-                        >
-                          <img src={av} alt="avatar option" className="w-full h-full object-cover" />
-                        </button>
-                      ))}
+              {/* Profile Editor & Content Preferences */}
+              <div className="lg:col-span-2 space-y-6">
+                <div className="glass rounded-3xl p-6 border border-white/5 space-y-6">
+                  <h3 className="font-bold text-lg font-display text-slate-300">Generate Secondary Profile</h3>
+                  
+                  <form onSubmit={handleCreateProfile} className="space-y-5">
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-black uppercase text-slate-500">Profile Name</label>
+                      <input 
+                        type="text" 
+                        placeholder="e.g. Anime Binger" 
+                        value={newProfileName}
+                        onChange={(e) => setNewProfileName(e.target.value)}
+                        className="w-full bg-slate-950 border border-white/10 rounded-xl py-2.5 px-3.5 text-xs focus:outline-none focus:border-purple-500 text-white"
+                        required
+                      />
                     </div>
-                  </div>
 
-                  <button 
-                    type="submit"
-                    className="px-5 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs"
-                  >
-                    Add profile
-                  </button>
-                </form>
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-black uppercase text-slate-500">Avatar selection</label>
+                      <div className="flex gap-4">
+                        {avatars.map((av, idx) => (
+                          <button 
+                            key={idx}
+                            type="button"
+                            onClick={() => setSelectedAvatar(av)}
+                            className={`w-14 h-14 rounded-full overflow-hidden border-2 transition-all ${selectedAvatar === av ? 'border-purple-500 scale-105' : 'border-transparent hover:border-white/20'}`}
+                          >
+                            <img src={av} alt="avatar option" className="w-full h-full object-cover" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <button 
+                      type="submit"
+                      className="px-5 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs"
+                    >
+                      Add profile
+                    </button>
+                  </form>
+                </div>
+
+                <div className="glass rounded-3xl p-6 border border-white/5 space-y-4">
+                  <h3 className="font-bold text-lg font-display text-slate-300">Search & Content Preferences</h3>
+                  <div className="flex items-center justify-between p-4 bg-slate-950/60 rounded-2xl border border-white/5">
+                    <div>
+                      <h4 className="font-bold text-xs text-white">Display Adult Content</h4>
+                      <p className="text-slate-400 text-[10px] mt-1">If enabled, movie and TV show searches and listings will include adult-rated content.</p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input 
+                        type="checkbox" 
+                        checked={displayAdultContent} 
+                        onChange={(e) => {
+                          setDisplayAdultContent(e.target.checked);
+                          showToast(e.target.checked ? "Adult content display enabled" : "Adult content display disabled", "info");
+                        }}
+                        className="sr-only peer" 
+                      />
+                      <div className="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600 peer-checked:after:bg-white" />
+                    </label>
+                  </div>
+                </div>
               </div>
 
               {/* Quick instructions logs */}

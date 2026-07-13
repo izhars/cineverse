@@ -1142,10 +1142,14 @@ app.get("/api/tmdb/movie/top_rated", async (req, res) => {
 });
 
 app.get("/api/tmdb/search", async (req, res) => {
-  const { query, page } = req.query;
+  const { query, page, include_adult } = req.query;
   if (process.env.TMDB_API_KEY) {
     try {
-      const data = await fetchTmdb("/search/multi", { query: query as string, page: page as string });
+      const data = await fetchTmdb("/search/multi", { 
+        query: query as string, 
+        page: page as string,
+        include_adult: include_adult as string
+      });
       return res.json(data);
     } catch (e) {
       console.error("TMDB search fetch failed", e);

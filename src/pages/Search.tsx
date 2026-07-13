@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { api } from '../utils/api';
+import { useApp } from '../context/AppContext';
 import { Movie, TVShow } from '../types';
 import MovieCard from '../components/MovieCard';
 import { 
@@ -32,6 +33,7 @@ declare global {
 export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryParam = searchParams.get('q') || '';
+  const { displayAdultContent } = useApp();
 
   const [query, setQuery] = useState(queryParam);
   const [rawResults, setRawResults] = useState<any[]>([]);
@@ -46,7 +48,12 @@ export default function Search() {
   const [releaseYear, setReleaseYear] = useState('');
   const [selectedGenre, setSelectedGenre] = useState('');
   const [sortBy, setSortBy] = useState('popularity.desc');
-  const [adultContent, setAdultContent] = useState(false);
+  const [adultContent, setAdultContent] = useState(!displayAdultContent);
+
+  // Sync state with global setting when it loads or changes
+  useEffect(() => {
+    setAdultContent(!displayAdultContent);
+  }, [displayAdultContent]);
 
   // Pagination States
   const [currentPage, setCurrentPage] = useState(1);
@@ -60,7 +67,7 @@ export default function Search() {
   const [recentSearches, setRecentSearches] = useState<string[]>(['Interstellar', 'Dune', 'Breaking Bad', 'Nolan']);
   const trendingSearches = ['Oppenheimer', 'Stranger Things', 'Attack on Titan', 'Brad Pitt'];
 
-  // 1. Sync state with URL parameter and fetch raw results
+  // 1. Sync state with URL parameter and fetch raw results (respecting adult content filter)
   useEffect(() => {
     setQuery(queryParam);
     
@@ -71,7 +78,7 @@ export default function Search() {
       }
       setLoading(true);
       try {
-        const res = await api.searchMulti(queryParam);
+        const res = await api.searchMulti(queryParam, undefined, !adultContent);
         setRawResults(res.results || []);
 
         // Save to recent searches
@@ -86,7 +93,7 @@ export default function Search() {
     };
 
     fetchRaw();
-  }, [queryParam]);
+  }, [queryParam, adultContent]);
 
   // 2. Compute dynamic, filtered and sorted results from rawResults
   useEffect(() => {

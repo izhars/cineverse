@@ -271,8 +271,9 @@ export const api = {
     return res.json();
   },
 
-  async searchMulti(query: string, page?: number): Promise<any> {
-    const res = await fetch(`/api/tmdb/search?query=${encodeURIComponent(query)}${page ? `&page=${page}` : ''}`);
+  async searchMulti(query: string, page?: number, includeAdult?: boolean): Promise<any> {
+    const adultParam = includeAdult !== undefined ? `&include_adult=${includeAdult}` : '';
+    const res = await fetch(`/api/tmdb/search?query=${encodeURIComponent(query)}${page ? `&page=${page}` : ''}${adultParam}`);
     return res.json();
   },
 
